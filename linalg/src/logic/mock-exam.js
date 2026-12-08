@@ -1,4 +1,4 @@
-/* Practice final exam template for Linear Algebra (D75). Scope: class after the midterm (Strang 3.5–4.4, 5.1–5.3 and 6.1–6.2).
+/* Practice final exam template for Linear Algebra (D75, D79). Scope: official final exam notice Sections 3.5–6.1.
    The midterm template (9 questions, Ch1–3) is in git history before D75. */
 import { makeIndependence, makeFourSubspaces, makeProjLine, makeProjPlane, makeLeastSquares, makeDeterminant, makeCramer, makeGramSchmidt, makeDetGeometry, makeEigen } from './mock-final.js';
 

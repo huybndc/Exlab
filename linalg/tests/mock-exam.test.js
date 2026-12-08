@@ -50,7 +50,7 @@ describe('exam frame', () => {
     const ex = buildMock(LINALG_MOCK, 9);
     expect(ex.book).toMatch(/Strang/);
     expect(LINALG_MOCK.refs).toHaveLength(LINALG_MOCK.makers.length);
-    for (const s of SEEDS.slice(0, 40)) for (const q of buildMock(LINALG_MOCK, s).questions) for (const r of q.refs) expect(['3.5', '3.6', '4.1', '4.2', '4.3', '4.4', '5.1', '5.2', '5.3', '6.1', '6.2']).toContain(r.sec);
+    for (const s of SEEDS.slice(0, 40)) for (const q of buildMock(LINALG_MOCK, s).questions) for (const r of q.refs) expect(['3.5', '3.6', '4.1', '4.2', '4.3', '4.4', '5.1', '5.2', '5.3', '6.1']).toContain(r.sec);
   });
   it('every question type appears and keeps its slot points', () => {
     const seen = new Set();
@@ -172,12 +172,12 @@ describe('new final scope: determinants, Cramer, Gram–Schmidt, volumes (Strang
       expect(q.parts[2].a.join(' ')).toContain(`c = ${c.c0}`);
     });
 
-    describe('eigenvalues and eigenvectors (Strang 6.1–6.2)', () => {
+    describe('eigenvalues and eigenvectors (Strang 6.1)', () => {
       const det3 = M => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1])
         - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0])
         + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
 
-      it('characteristic roots, eigenspaces and diagonalization match independent arithmetic', () => {
+      it('characteristic roots, eigenspaces, trace, det, and powers/shifts match independent arithmetic', () => {
         each('eigen', (q, [a, b, c]) => {
           expect(new Set(a.eigenvalues).size).toBe(3);
           for (let i = 0; i < 3; i++) {
@@ -186,11 +186,15 @@ describe('new final scope: determinants, Cramer, Gram–Schmidt, volumes (Strang
             expect(mv(a.A, v)).toEqual(v.map(x => lambda * x));
             expect(rank(a.A.map((row, r) => row.map((x, col) => x - (r === col ? lambda : 0))))).toBe(2);
           }
-          expect(close(mm(c.S, c.Sinv), [[1, 0, 0], [0, 1, 0], [0, 0, 1]])).toBe(true);
-          expect(close(mm(a.A, c.S), mm(c.S, c.Lambda))).toBe(true);
-          expect(close(mm(mm(c.S, c.Lambda), c.Sinv), a.A)).toBe(true);
-          expect(c.checks.flat().every(x => x === 0)).toBe(true);
-          expect(q.parts[2].a.join(' ')).toContain(mat(c.Lambda));
+          expect(c.trace).toBe(a.A[0][0] + a.A[1][1] + a.A[2][2]);
+          expect(c.trace).toBe(a.eigenvalues.reduce((s, x) => s + x, 0));
+          expect(c.det).toBe(det3(a.A));
+          expect(c.det).toBe(a.eigenvalues.reduce((p, x) => p * x, 1));
+          expect(c.singular).toBe(c.det === 0);
+          expect(c.sq).toEqual(a.eigenvalues.map(x => x * x));
+          expect(c.shifted).toEqual(a.eigenvalues.map(x => x + c.shift));
+          expect(q.parts[2].a.join(' ')).toContain(c.sq.join(', '));
+          expect(q.parts[2].a.join(' ')).toContain(c.shifted.join(', '));
         });
       });
 

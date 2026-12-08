@@ -238,18 +238,20 @@ describe('đề thi thử Lập trình C (D73)', () => {
     const shared = codes.slice(1).map(c => [...codes[0]].filter(x => c.has(x)).length);
     expect(Math.max(...shared)).toBeLessThan(14);
   });
-  it('mọi ô có mẫu; đúng số câu theo nhóm; tỉ lệ tuần ≥ 9 theo SCOPE khi đủ mẫu, còn lại lấy nền', () => {
-    expect(SCOPE).toEqual({ postMidShare: 0.8, postMidFrom: 9 });
+  it('mọi ô có mẫu; đúng số câu theo nhóm; tỉ lệ tuần ≥ 7 theo SCOPE (100% sau giữa kỳ từ struct/typedef)', () => {
+    expect(SCOPE).toEqual({ postMidShare: 1, postMidFrom: 7 });
     const slots = plan();
     expect(slots.length).toBe(20);
     for (const s of slots) {
       expect(s.pool.length, `${s.group} ${s.parts} ${s.level}`).toBeGreaterThan(0);
-      for (const t of s.pool) expect([groupOf(t), partsOf(t), levelOf(t)]).toEqual([s.group, s.parts, s.level]);
+      for (const t of s.pool) {
+        expect([groupOf(t), partsOf(t), levelOf(t)]).toEqual([s.group, s.parts, s.level]);
+        expect(t.week, t.id).toBeGreaterThanOrEqual(7);
+      }
     }
     for (const [group, list] of Object.entries(BLUEPRINT)) expect(slots.filter(s => s.group === group).length, group).toBe(list.length);
-    expect(slots.filter(s => s.pool[0].week >= 9).length).toBeGreaterThanOrEqual(10);
     const fake = [...TEMPLATES.map(t => ({ ...t, week: 3 })), ...TEMPLATES.map(t => ({ ...t, week: 11 }))];
-    expect(plan(fake).filter(s => s.pool[0].week >= 9).length).toBe(16);
+    expect(plan(fake, { postMidShare: 0.8, postMidFrom: 9 }).filter(s => s.pool[0].week >= 9).length).toBe(16);
   });
 });
 

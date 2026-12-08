@@ -1,9 +1,9 @@
-/* Final-exam questions for Mano Chapters 6–7: registers and memory. Pure generator data is kept in facts for independent oracle tests. */
+/* Final-exam questions for Mano Chapter 6: registers, serial transfer, and counters (6.1–6.5). Pure generator data is kept in facts for independent oracle tests. */
 import { table } from './mock-tex.js';
 
 const r = String.raw;
 const pick = (xs, rnd) => xs[Math.floor(rnd() * xs.length)];
-const bits = n => n.toString(2).padStart(4, '0').split('').map(Number);
+const bits = (n, w = 4) => n.toString(2).padStart(w, '0').split('').map(Number);
 const word = xs => xs.join('');
 
 const applyRegister = (state, op) => {
@@ -60,35 +60,111 @@ export function makeRegister(rnd) {
   };
 }
 
-const canonical = mins => mins.length ? mins.map(m => `m_${m}`).join(' + ') : '0';
-
-export function makeMemory(rnd) {
-  const addressBits = pick([4, 5, 6], rnd), width = pick([4, 8], rnd);
-  const words = 2 ** addressBits, capacity = words * width;
-  const chipWords = words / 2, chipWidth = width / 2, chips = 4;
-  const minterms = [0, 1, 2, 3, 4, 5, 6, 7].sort(() => rnd() - 0.5);
-  const y0 = minterms.slice(0, 3).sort((a, b) => a - b), y1 = minterms.slice(3, 7).sort((a, b) => a - b);
-  const rows = Array.from({ length: 8 }, (_, m) => [
-    String((m >> 2) & 1), String((m >> 1) & 1), String(m & 1),
-    String(+y0.includes(m)), String(+y1.includes(m)),
-  ]);
+// Mano 6.3–6.5: ripple/BCD counters, synchronous binary up-down counters, and ring/Johnson counters.
+function makeRippleCounter(rnd) {
+  const start = pick([3, 5, 7, 11, 13, 15], rnd), next = (start + 1) % 16;
+  const rippleSteps = [];
+  let cur = start;
+  for (let bit = 0; bit < 4; bit++) {
+    const wasOne = (cur >> bit) & 1;
+    cur ^= (1 << bit);
+    rippleSteps.push({ bit, from: wasOne, to: 1 - wasOne, state: word(bits(cur)) });
+    if (!wasOne) break;
+  }
+  const bcdStart = pick([7, 8, 9], rnd), pulses = pick([3, 4, 5], rnd);
+  const bcdTrace = Array.from({ length: pulses }, (_, i) => {
+    const val = (bcdStart + i + 1) % 10;
+    return [String(i + 1), word(bits(val)), String(val)];
+  });
   return {
-    stem: r`A memory system stores $${words}$ words of $${width}$ bits. Available RAM chips store $${chipWords}$ words of $${chipWidth}$ bits. A separate $8\times2$ ROM has address inputs $A_2A_1A_0$.`,
+    stem: r`A 4-bit binary ripple up-counter ($A_3A_2A_1A_0$) uses four negative-edge-triggered T flip-flops with all $T_i=1$, ` +
+      r`Count wired to $C_0$, and $A_i$ wired to $C_{i+1}$. A separate 4-bit BCD ripple counter ($Q_8Q_4Q_2Q_1$) uses negative-edge JK flip-flops with all $K=1$.`,
     parts: [
-      { pts: 10, q: r`For the memory system, find the number of address lines, data input lines, data output lines, and the total bit capacity.`,
-        a: [r`Address lines: $${addressBits}$ because $2^{${addressBits}}=${words}$. Data input lines: $${width}$; data output lines: $${width}$. Capacity: $${words}\cdot${width}=${capacity}$ bits.`],
-        rubric: [[10, 'all line counts and capacity']], facts: { kind: 'memory-size', addressBits, width, words, capacity } },
-      { pts: 20, q: r`Build the memory from the available chips. Give the number of chip banks, chips in parallel per bank, total chips, and the decoder or chip-select rule.`,
-        a: [r`Use $2$ banks for the address depth and $2$ chips in parallel per bank for the word width: $${chips}$ chips total.`,
-          r`The high address bit selects one bank through a $1$-to-$2$ decoder. The other $${addressBits - 1}$ address bits go to every chip. Both chips in the selected bank share read/write control and provide $${chipWidth}+${chipWidth}=${width}$ data bits.`],
-        rubric: [[20, 'bank count, parallel chips, total chips, and select wiring']], facts: { chipWords, chipWidth, banks: 2, parallel: 2, chips } },
-      { pts: 30, q: r`Program the ROM so $Y_0=\Sigma m(${y0.join(',')})$ and $Y_1=\Sigma m(${y1.join(',')})$. Write the full truth table and state how to connect a 3-to-8 decoder and OR gates.`,
-        a: [r`$${table(['A_2', 'A_1', 'A_0', 'Y_0', 'Y_1'], rows)}$`,
-          r`$Y_0=${canonical(y0)}$ and $Y_1=${canonical(y1)}$. Connect decoder outputs $${y0.map(m => `D_${m}`).join(',')}$ to the $Y_0$ OR gate and $${y1.map(m => `D_${m}`).join(',')}$ to the $Y_1$ OR gate.`],
-        rubric: [[30, 'all truth-table rows and both decoder-to-OR connections']], facts: { y0, y1, rows } },
+      { pts: 10, q: r`State why bit $A_{i+1}$ toggles when $A_i$ changes from $1$ to $0$, and give two ways to convert this ripple up-counter into a binary countdown counter.`,
+        a: [r`Each flip-flop is negative-edge-triggered, so a $1\to 0$ transition on $A_i$ clocks $A_{i+1}$.`,
+          r`To count down, either use positive-edge-triggered flip-flops or connect each complement output $Q_i'$ to the clock input $C_{i+1}$.`],
+        rubric: [[5, 'falling-edge trigger rule'], [5, 'both countdown modifications']], facts: { kind: 'ch6-ripple', start, next } },
+      { pts: 15, q: r`The 4-bit binary ripple up-counter holds $A_3A_2A_1A_0=${word(bits(start))}$. List the intermediate ripple states in order on the next Count pulse, and give the final stable state.`,
+        a: [r`$${table(['\\text{step}', '\\text{bit toggled}', 'A_3A_2A_1A_0'], rippleSteps.map((s, i) => [String(i + 1), `A_${s.bit}: ${s.from}\\to ${s.to}`, s.state]))}$`,
+          r`Final stable state: $${word(bits(next))}$ ($${next}$).`],
+        rubric: [[10, 'every intermediate ripple state in order'], [5, 'final stable state']], facts: { start, next, rippleSteps } },
+      { pts: 15, q: r`For the BCD ripple counter, give the clock and $J$ inputs of $Q_2$ and $Q_8$. Starting from $${word(bits(bcdStart))}$ ($${bcdStart}$), give the state after each of $${pulses}$ pulses, and state which signal clocks the tens digit in a multi-digit BCD counter.`,
+        a: [r`$Q_2$: $C_2=Q_1$, $J_2=Q_8'$. $Q_8$: $C_8=Q_1$, $J_8=Q_4Q_2$.`,
+          r`$${table(['\\text{pulse}', 'Q_8Q_4Q_2Q_1', '\\text{digit}'], bcdTrace)}$`,
+          r`$Q_8$ of the units digit clocks the tens digit because $Q_8$ falls $1\to 0$ on $9\to 0$.`],
+        rubric: [[6, 'Q2 and Q8 clock/J wiring'], [6, 'BCD trace'], [3, 'tens-digit carry signal']], facts: { bcdStart, pulses, bcdTrace } },
     ],
-    refs: [['7.2', 'Random-Access Memory'], ['7.3', 'Memory Decoding'], ['7.5', 'Read-Only Memory']],
+    refs: [['6.3', 'Ripple Counters']],
   };
+}
+
+function makeSyncCounter(rnd) {
+  const start = pick([3, 5, 6, 7, 11, 14], rnd);
+  const enables = pick([[1, 1, 0, 1], [1, 0, 1, 1], [0, 1, 1, 1], [1, 1, 1, 0]], rnd);
+  let cur = start;
+  const trace = enables.map((e, i) => {
+    const before = cur;
+    const toggles = [];
+    for (let k = 0; k < 4; k++) {
+      const lowerOnes = ((before & ((1 << k) - 1)) === ((1 << k) - 1));
+      if (e && lowerOnes) toggles.push(`J_${k}`);
+    }
+    cur = e ? (cur + 1) % 16 : cur;
+    return [String(i + 1), String(e), toggles.length ? toggles.join(', ') : r`\text{none}`, word(bits(cur))];
+  });
+  return {
+    stem: r`A 4-bit synchronous binary counter ($A_3A_2A_1A_0$) uses four JK flip-flops with a common clock and input Count\_enable ($E$).`,
+    parts: [
+      { pts: 10, q: r`Write the flip-flop input equations $J_0=K_0$, $J_1=K_1$, $J_2=K_2$, $J_3=K_3$ in terms of $E, A_0, A_1, A_2$, and state why all bits update together.`,
+        a: [r`$J_0=K_0=E$, $J_1=K_1=EA_0$, $J_2=K_2=EA_0A_1$, $J_3=K_3=EA_0A_1A_2$.`,
+          r`All flip-flops share one common clock edge, so there is no ripple propagation delay between stages.`],
+        rubric: [[6, 'all four JK input equations'], [4, 'common clock eliminates ripple delay']], facts: { kind: 'ch6-sync', start, enables } },
+      { pts: 15, q: r`Starting from $A_3A_2A_1A_0=${word(bits(start))}$, apply four clock edges with $E = ${enables.join(',\\ ')}$. For each edge, list which $J_i=K_i$ equal $1$ just before the edge and the state after the edge.`,
+        a: [r`$${table(['\\text{edge}', 'E', 'J_i=K_i=1', 'A_3A_2A_1A_0'], trace)}$`],
+        rubric: [[15, 'all four rows with active toggles and next states']], facts: { start, enables, trace } },
+      { pts: 15, q: r`How do the toggle conditions change in a 4-bit synchronous up-down binary counter with control inputs Up and Down? Write the toggle equation for bit $A_2$.`,
+        a: [r`Counting up toggles $A_k$ when all lower bits are $1$ ($A_0\cdots A_{k-1}$). Counting down toggles $A_k$ when all lower bits are $0$ ($A_0'\cdots A_{k-1}'$).`,
+          r`For $A_2$: $J_2=K_2=\text{Up}\cdot A_0A_1 + \text{Up}'\cdot\text{Down}\cdot A_0'A_1'$.`],
+        rubric: [[8, 'up vs. down toggle rules'], [7, 'equation for A2']], facts: { upDown: true } },
+    ],
+    refs: [['6.4', 'Synchronous Counters']],
+  };
+}
+
+function makeJohnsonCounter(rnd) {
+  const n = pick([4, 5], rnd), mod = 2 * n, pulses = pick([7, 9, 11, 13], rnd);
+  let state = Array(n).fill(0);
+  const states = [word(state)];
+  for (let i = 1; i < mod; i++) {
+    state = [1 - state[n - 1], ...state.slice(0, n - 1)];
+    states.push(word(state));
+  }
+  const after = states[pulses % mod];
+  const eqs = Array.from({ length: n }, (_, k) => {
+    const bit = n - 1 - k;
+    return bit === n - 1 ? `D_${bit}=Q_0'` : `D_${bit}=Q_${bit + 1}`;
+  });
+  return {
+    stem: r`A ${n}-bit Johnson (switch-tail ring) counter has flip-flop outputs $${Array.from({ length: n }, (_, k) => `Q_${n - 1 - k}`).join('')}$ built from D flip-flops shifting right with complemented feedback from $Q_0'$ to $D_${n - 1}$.`,
+    parts: [
+      { pts: 10, q: r`Give the number of states (modulus) of a ${n}-bit ring counter and of a ${n}-bit Johnson counter, and write all D-input equations for the Johnson counter.`,
+        a: [r`Ring counter: $${n}$ states. Johnson counter: $2\cdot${n}=${mod}$ states.`,
+          r`$${eqs.join(',\\ ')}$.`],
+        rubric: [[4, 'both state counts'], [6, 'all D-input equations']], facts: { kind: 'ch6-johnson', n, mod } },
+      { pts: 15, q: r`Starting from $${states[0]}$, list all $${mod}$ states of the Johnson counter in order.`,
+        a: [r`$${table(['t', Array.from({ length: n }, (_, k) => `Q_${n - 1 - k}`).join('')], states.map((s, i) => [String(i), s]))}$`],
+        rubric: [[15, 'all states in exact sequence']], facts: { n, states } },
+      { pts: 15, q: r`Give the state after $${pulses}$ clock edges from $${states[0]}$, and write the 2-input AND decoding expressions for state $0$ ($${states[0]}$) and state $${n}$ ($${states[n]}$).`,
+        a: [r`After $${pulses}$ edges: $${pulses} \bmod ${mod} = ${pulses % mod}$, so the state is $${after}$.`,
+          r`State $0$ ($${states[0]}$): $Q_${n - 1}'Q_0'$. State $${n}$ ($${states[n]}$): $Q_${n - 1}Q_0$.`],
+        rubric: [[7, 'state after k edges'], [8, 'both 2-input AND decode expressions']], facts: { pulses, after } },
+    ],
+    refs: [['6.5', 'Other Counters']],
+  };
+}
+
+export function makeCh6Counter(rnd) {
+  return pick([makeRippleCounter, makeSyncCounter, makeJohnsonCounter], rnd)(rnd);
 }
 
 // Mano 6.2, weeks 13–14: copy a word through one wire and preserve the source by rotation.

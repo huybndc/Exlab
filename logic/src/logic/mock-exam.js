@@ -1,11 +1,11 @@
 /* ---------------------------------------------------------------
    PRACTICE FINAL EXAM (Logic Circuit), pure. The midterm covered Ch1–4, and the final does not repeat midterm question types.
-   Scope = Mano Chapters 5–7: sequential circuits, registers, counters, RAM, memory decoding and ROM. Form follows the real midterm (D75): few questions with many parts,
-   easy to hard, all-or-nothing per part. 4 questions, 200 points: flip-flop 40, state reduction 40, analysis 60, design or counter 60.
+   Scope = Mano Chapters 5–6: sequential circuits, registers, shift registers, and counters (plus K-map / combinational midterm skills). Chapter 7 memory is excluded per the official final notice (D79).
+   Form follows the real midterm (D75): few questions with many parts, easy to hard, all-or-nothing per part. 4 questions, 200 points, 50 minutes: flip-flop 40, state reduction or Ch6 counter 40, analysis/register/serial transfer 60, design/counter/serial adder 60.
    Question makers are in mock-seq.js. The Ch3–4 questions (K-map design, BCD adder, comparator) are in git history.
    --------------------------------------------------------------- */
 import { makeFlipFlop, makeSeqAnalysis, makeStateReduction, makeSeqDesign, makeCounterDesign, makeSerialAdder } from './mock-seq.js';
-import { makeRegister, makeMemory, makeSerialTransfer } from './mock-storage.js';
+import { makeRegister, makeCh6Counter, makeSerialTransfer } from './mock-storage.js';
 
 // Each slot draws one question type.
 const pick = makers => rnd => makers[Math.floor(rnd() * makers.length)](rnd);
@@ -30,10 +30,10 @@ export const LOGIC_MOCK = {
   id: 'logic', title: 'Logic Circuit — Practice Final Exam',
   book: 'M. Morris Mano, Digital Design (6th ed.)',
   note: 'Marking (as on the real midterm): each part is all or nothing. Label every input, output and signal of a circuit. Write the work and the answer.',
-  minutesPerPoint: 60 / 200,
+  minutesPerPoint: 50 / 200,
   makers: [
     scaleTo(40, makeFlipFlop),
-    pick([scaleTo(40, makeStateReduction), scaleTo(40, makeMemory)]),
+    pick([scaleTo(40, makeStateReduction), scaleTo(40, makeCh6Counter)]),
     pick([makeSeqAnalysis, scaleTo(60, makeRegister), scaleTo(60, makeSerialTransfer)]),
     pick([makeSeqDesign, makeCounterDesign, makeSerialAdder]),
   ].map(allOrNothing),

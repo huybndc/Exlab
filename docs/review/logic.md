@@ -1,6 +1,6 @@
 # Logic Circuit final review
 
-Reference: M. Morris Mano, *Digital Design* (6th edition). The midterm covered Chapters 1–4. The final does not repeat those question types. The existing final bank covers Chapters 5–7 under D75–D76. D78 compares it with the week 13 register lesson of 2026-11-27 and the week 14 serial-adder lesson of 2026-12-02. Those lessons use Sections 6.1–6.2, Figures 6.1–6.6, and Tables 6.1–6.2.
+Reference: M. Morris Mano, *Digital Design* (6th edition). Official final scope (D79, 2026-12-08): Chapters 5–6 plus midterm fundamentals (such as K-map minimization), 50 minutes, 1-page A4 cheat sheet allowed. Chapter 7 (RAM, memory decoding, ROM) is excluded. This replaces the Chapter 7 part of D76. Chapter 6 coverage follows the week 14 lecture (6.1–6.4) and the Mano Chapter 6 textbook (6.3–6.5 counters).
 
 ## Topics and question forms
 
@@ -13,8 +13,9 @@ Reference: M. Morris Mano, *Digital Design* (6th edition). The midterm covered C
 | Registers and shift registers | 6.1–6.2 | Existing hold, load, left/right shift table, D equations, and traces |
 | Serial transfer, W13–W14 | 6.2 | Copy A to B; feed SO_A back to SI_A; shared clock; four-edge trace |
 | Serial adder, W14 | 6.2 | Carry state; full eight-row table; D and JK excitation; equations and bit traces |
-| RAM and memory decoding | 7.2–7.3 | Address/data lines, capacity, chip banks and width expansion |
-| ROM | 7.5 | Full truth table; decoder and OR connections |
+| Ripple and BCD ripple counters, W14 | 6.3 | Negative-edge T ripple up/down traces, intermediate states, BCD ripple counter ($Q_2$, $Q_8$) and multi-digit carry |
+| Synchronous counters, W14–W15 | 6.4 | Common clock, Count_enable AND chain, up-down toggle conditions |
+| Ring and Johnson counters, Ch6 | 6.5 | Modulus ($n$ vs $2n$), D equations, state sequence, 2-input AND decoding |
 
 ## Week 13–14 comparison
 
@@ -28,14 +29,14 @@ At each edge, shift both registers, insert S into A, and store the next carry. T
 
 ## Exlab exam
 
-Each exam has 4 questions, 200 points, and 60 minutes. Each part is all or nothing, as in the real midterm.
+Each exam has 4 questions, 200 points, and 50 minutes (updated from 60 minutes per the official final notice, D79). Each part is all or nothing, as in the real midterm.
 
 | Slot | Points | Forms |
 |---|---|---|
 | 1 | 40 | Flip-flops |
-| 2 | 40 | State reduction or memory |
+| 2 | 40 | State reduction or Chapter 6 counters (ripple/BCD, synchronous, Johnson) |
 | 3 | 60 | Sequential analysis, universal register, or serial transfer |
-| 4 | 60 | Sequence detector, counter, or serial adder with D/JK |
+| 4 | 60 | Sequence detector (with K-map), T counter, or serial adder with D/JK |
 
 These are original practice exams, not the lecturer's exam. All circuit work must label signals and include the shared clock and reset rule.
 

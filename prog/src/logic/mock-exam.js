@@ -6,8 +6,8 @@
 import { TEMPLATES, variants } from './c-templates.js';
 import BANK from '../content/c-bank.json';
 
-/** Edit this when the teacher publishes the exam scope. */
-export const SCOPE = { postMidShare: 0.8, postMidFrom: 9 };
+/** Official final scope (D79): from Week 7 (struct/typedef) through Week 15 (dynamic memory applications). */
+export const SCOPE = { postMidShare: 1, postMidFrom: 7 };
 /**
  * The real midterm (learner, 2026-11-10): 20 questions, about 35–40 parts, 1–3 parts each.
  * Main types: find and fix the error, predict the output, write a struct or function, fill in the blanks. Multiple choice also appears.

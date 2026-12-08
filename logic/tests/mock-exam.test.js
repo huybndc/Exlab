@@ -1,4 +1,4 @@
-/* Đề thi thử cuối kỳ (Logic): chương 5–7; không lặp dạng giữa kỳ. Oracle ở mock-seq.test.js và mock-storage.test.js. */
+/* Đề thi thử cuối kỳ (Logic): chương 5–6 (50 phút, bỏ Ch7 theo thông báo chính thức D79). Oracle ở mock-seq.test.js, mock-storage.test.js, solution-oracle-w15.test.js. */
 import { describe, it, expect } from 'vitest';
 import katex from 'katex';
 import { buildMock } from '@shared/logic/mock-exam.js';
@@ -8,12 +8,12 @@ const ex = buildMock(LOGIC_MOCK, 9);
 const SEEDS = Array.from({ length: 40 }, (_, i) => i * 131 + 7);
 
 describe('đề Logic', () => {
-  it('4 câu, 200 điểm, 60 phút; chỉ chương 5–7; cùng seed ⇒ cùng đề; có ghi chú chấm', () => {
+  it('4 câu, 200 điểm, 50 phút; chỉ chương 5–6; cùng seed ⇒ cùng đề; có ghi chú chấm', () => {
     for (const seed of SEEDS) {
       const e = buildMock(LOGIC_MOCK, seed);
       expect(e.questions.map(q => q.pts), `${seed}`).toEqual([40, 40, 60, 60]);
-      expect([e.total, e.minutes]).toEqual([200, 60]);
-      e.questions.forEach(q => { expect(q.refs.length).toBeGreaterThan(0); q.refs.forEach(x => expect(x.sec, `${seed}`).toMatch(/^[5-7]\./)); });
+      expect([e.total, e.minutes]).toEqual([200, 50]);
+      e.questions.forEach(q => { expect(q.refs.length).toBeGreaterThan(0); q.refs.forEach(x => expect(x.sec, `${seed}`).toMatch(/^[5-6]\./)); });
     }
     expect(ex.note).toMatch(/all or nothing/);
     expect(buildMock(LOGIC_MOCK, 9)).toEqual(ex);
@@ -30,14 +30,14 @@ describe('đề Logic', () => {
     const combo = s => buildMock(LOGIC_MOCK, s).questions.map(q => q.parts[0].facts.kind).join('/');
     expect(new Set(Array.from({ length: 10 }, (_, s) => combo(s + 1))).size).toBeGreaterThanOrEqual(6);
   });
-  it('thứ tự giữ bốn slot: flip-flop; reduction/memory; analysis/register; design/counter', () => {
+  it('thứ tự giữ bốn slot: flip-flop; reduction/ch6-counter; analysis/register; design/counter', () => {
     for (const seed of SEEDS) {
       const e = buildMock(LOGIC_MOCK, seed);
       expect(e.questions[0].parts[0].facts.kind).toMatch(/^ff-/);
-      expect(e.questions[1].parts[0].facts.kind).toMatch(/^(reduce-|memory-)/);
+      expect(e.questions[1].parts[0].facts.kind).toMatch(/^(reduce-|ch6-(ripple|sync|johnson))/);
       expect(e.questions[2].parts[0].facts.kind).toMatch(/^(seq-|register-)/);
       expect(e.questions[3].parts[0].facts.kind).toMatch(/^(design|counter|serial-adder)-/);
-      expect([e.total, e.minutes]).toEqual([200, 60]);
+      expect([e.total, e.minutes]).toEqual([200, 50]);
     }
   });
 });
@@ -47,7 +47,7 @@ describe('mục sách trích dẫn khớp mục lục Mano 6th', () => {
     '5.3': 'latches', '5.4': 'flip-flops', '5.5': 'analysis of clocked sequential circuits',
     '5.7': 'state reduction and assignment', '5.8': 'design procedure',
     '6.1': 'registers', '6.2': 'shift registers',
-    '7.2': 'random-access memory', '7.3': 'memory decoding', '7.5': 'read-only memory',
+    '6.3': 'ripple counters', '6.4': 'synchronous counters', '6.5': 'other counters',
   };
   it('mỗi ref có số mục trong mục lục và tên khớp', () => {
     for (const s of SEEDS) buildMock(LOGIC_MOCK, s).questions.forEach(q => q.refs.forEach(r => {

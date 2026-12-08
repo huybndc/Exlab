@@ -1,6 +1,6 @@
 # Linear Algebra final review
 
-Reference: Gilbert Strang, *Introduction to Linear Algebra* (4th edition section numbers). The midterm covered Chapters 1–3.4. The final bank covers the later material approved in D75–D76. D78 checks the week 13–14 lesson notes against the existing bank. The week 14 source is the determinant geometry lesson of 2026-12-01, based on Chapter 5 slides, pages 20–31.
+Reference: Gilbert Strang, *Introduction to Linear Algebra* (4th edition section numbers). The midterm covered Chapters 1–3.4. Official final scope (D79, 2026-12-08): Sections 3.5–6.1. Section 6.2 (diagonalization) is excluded. The week 15 lecture covered Section 6.1 (eigenvalues, eigenvectors, characteristic polynomial, trace/determinant checks, singularity, and eigenvalues of matrix powers and shifts).
 
 ## Topics and question forms
 
@@ -14,8 +14,7 @@ Reference: Gilbert Strang, *Introduction to Linear Algebra* (4th edition section
 | Determinants | 5.1–5.2 | Pivot formula, row exchanges, determinant rules, singular parameter |
 | Cofactors, inverse, Cramer | 5.2–5.3 | Sparse expansion; A⁻¹=Cᵀ/det A; replace columns to solve Ax=b |
 | Geometry, checked through W14 | 5.3 | Parallelogram and triangle area; cross product; signed triple product; box volume; coplanarity |
-| Eigenvalues and eigenvectors | 6.1 | Characteristic polynomial and eigenspace bases |
-| Diagonalization | 6.2 | AS=SΛ; A=SΛS⁻¹ |
+| Eigenvalues and eigenvectors (W15) | 6.1 | Characteristic polynomial, eigenspace bases, trace/det checks, singularity, eigenvalues of $A^2$ and $A+cI$ |
 
 ## Week 14 geometry
 
@@ -37,7 +36,7 @@ Each exam has 5 questions, 200 points, and 120 minutes.
 | 4 | 40 | Plane projection or Gram–Schmidt |
 | 5 | 45 | Least squares or determinant geometry |
 
-These are original practice exams, not the lecturer's exam. The week 14 notes place the next eigenvalue lesson later; D78 retains the previously approved Chapter 6 bank and adds no new Chapter 6 material.
+These are original practice exams, not the lecturer's exam. Per D79 (2026-12-08), the eigenvalue question stays strictly within Section 6.1 and drops Section 6.2 diagonalization.
 
 ## Review order
 

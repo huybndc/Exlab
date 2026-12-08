@@ -293,16 +293,21 @@ export function makeDetGeometry(rnd) {
   };
 }
 
-/* ---- Strang 6.1–6.2: eigenvalues, eigenvectors and diagonalization ---- */
+/* ---- Strang 6.1: eigenvalues, eigenvectors, trace, determinant, and shifts/powers ---- */
 export function makeEigen(rnd) {
-  const eigenvalues = [...pick([[-2, 1, 3], [-1, 2, 4], [1, 2, 5], [-3, -1, 2]], rnd)];
+  const eigenvalues = [...pick([[-2, 1, 3], [-1, 2, 4], [1, 2, 5], [-3, -1, 2], [0, 2, 5]], rnd)];
   const a = pick([-2, -1, 1, 2], rnd), b = pick([-2, -1, 1, 2], rnd), c = pick([-2, -1, 1, 2], rnd);
+  const shift = pick([2, 3, -2], rnd), shiftTex = shift > 0 ? `+${shift}` : `${shift}`;
   const S = [[1, 0, 0], [a, 1, 0], [b, c, 1]];
   const Sinv = [[1, 0, 0], [-a, 1, 0], [a * c - b, -c, 1]];
   const Lambda = eigenvalues.map((v, i) => eigenvalues.map((_, j) => (i === j ? v : 0)));
   const A = multiply(multiply(S, Lambda), Sinv);
   const eigenvectors = transpose(S);
-  const checks = eigenvectors.map((v, i) => matVec(A, v).map((x, j) => x - eigenvalues[i] * v[j]));
+  const trace = A[0][0] + A[1][1] + A[2][2];
+  const detVal = eigenvalues.reduce((p, x) => p * x, 1) || 0;
+  const singular = eigenvalues.includes(0);
+  const sq = eigenvalues.map(x => x * x);
+  const shifted = eigenvalues.map(x => x + shift);
   return {
     stem: r`Let $A = ${mat(A)}$.`,
     parts: [
@@ -313,11 +318,12 @@ export function makeEigen(rnd) {
       { pts: 15, q: r`For each eigenvalue, solve $(A-\lambda I)v=0$ and give a basis for its eigenspace.`,
         a: eigenvalues.map((v, i) => r`For $\lambda=${v}$, row reduction of $A-${v}I$ gives $E_{\lambda}=\operatorname{span}\{${vec(eigenvectors[i])}\}$.`),
         facts: { eigenvectors } },
-      { pts: 10, q: r`Use the eigenvectors as the columns of $S$. Verify $AS=S\Lambda$ and write a diagonalization of $A$.`,
-        a: [r`$S=${mat(S)}$, $\Lambda=${mat(Lambda)}$, and $S^{-1}=${mat(Sinv)}$.`,
-          r`The columns satisfy $Av_i=\lambda_i v_i$ (the residuals are ${list(checks)}), so $AS=S\Lambda$ and $A=S\Lambda S^{-1}$.`],
-        facts: { S, Sinv, Lambda, checks } },
+      { pts: 10, q: r`Check the trace and determinant identities ($\operatorname{tr}(A)=\sum\lambda_i$, $\det A=\prod\lambda_i$). State whether $A$ is invertible or singular from its eigenvalues, and find the eigenvalues of $A^2$ and $A${shiftTex}I$.`,
+        a: [r`$\operatorname{tr}(A) = ${trace}$ and $\sum\lambda_i = ${trace}$; $\det A = ${detVal}$ and $\prod\lambda_i = ${detVal}$.`,
+          singular ? r`Since $\lambda = 0$ is an eigenvalue, $A$ is singular (not invertible).` : r`Since no eigenvalue is $0$, $A$ is invertible.`,
+          r`From $Av=\lambda v$, we get $A^2v=\lambda^2 v$ and $(A${shiftTex}I)v=(\lambda${shiftTex})v$. Eigenvalues of $A^2$: $${sq.join(', ')}$; eigenvalues of $A${shiftTex}I$: $${shifted.join(', ')}$.`],
+        facts: { trace, det: detVal, singular, shift, sq, shifted } },
     ],
-    refs: [['6.1', 'Introduction to Eigenvalues'], ['6.2', 'Diagonalizing a Matrix']],
+    refs: [['6.1', 'Introduction to Eigenvalues']],
   };
 }

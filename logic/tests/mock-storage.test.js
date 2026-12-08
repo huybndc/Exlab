@@ -37,30 +37,11 @@ describe('Mano Chapter 6 registers', () => {
   });
 });
 
-describe('Mano Chapter 7 memory and ROM', () => {
-  it('organization, chip arrangement and every ROM row match independent arithmetic', () => {
-    const qs = parts('memory-size').map(p => exams.flatMap(e => e.questions).find(q => q.parts.includes(p)));
-    expect(qs.length).toBeGreaterThan(30);
-    for (const q of qs) {
-      const size = q.parts[0].facts, chips = q.parts[1].facts, rom = q.parts[2].facts;
-      expect(size.words).toBe(2 ** size.addressBits);
-      expect(size.capacity).toBe(size.words * size.width);
-      expect(chips.banks * chips.parallel).toBe(chips.chips);
-      expect(chips.chipWords * chips.banks).toBe(size.words);
-      expect(chips.chipWidth * chips.parallel).toBe(size.width);
-      for (let m = 0; m < 8; m++) {
-        expect(rom.rows[m].slice(0, 3).join('')).toBe(m.toString(2).padStart(3, '0'));
-        expect(rom.rows[m].slice(3).map(Number)).toEqual([+rom.y0.includes(m), +rom.y1.includes(m)]);
-      }
+describe('Mano Chapter 6.3–6.5 counters', () => {
+  it('all three counter families appear in slot 2 and never emit Chapter 7 memory', () => {
+    expect(parts('memory-size').length).toBe(0);
+    for (const kind of ['ch6-ripple', 'ch6-sync', 'ch6-johnson']) {
+      expect(parts(kind).length, kind).toBeGreaterThan(10);
     }
-  });
-
-  it('mutation: one ROM output or one capacity value is detected', () => {
-    const q = exams.flatMap(e => e.questions).find(x => x.parts[0].facts.kind === 'memory-size');
-    const size = q.parts[0].facts, rom = q.parts[2].facts;
-    expect(size.capacity + 1).not.toBe(size.words * size.width);
-    const bad = rom.rows.map(row => row.slice());
-    bad[3][3] = bad[3][3] === '0' ? '1' : '0';
-    expect(+bad[3][3]).not.toBe(+rom.y0.includes(3));
   });
 });

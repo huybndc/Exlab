@@ -81,7 +81,7 @@ it('mutations in transfer wiring, trace bits, carry table, JK equation or final 
 it('both serial question types reach the exams with unchanged totals and marking', () => {
   const seen = new Set();
   for (let seed = 1; seed <= 200; seed++) {
-    const ex = buildMock(LOGIC_MOCK, seed); expect([ex.total, ex.minutes]).toEqual([200, 60]);
+    const ex = buildMock(LOGIC_MOCK, seed); expect([ex.total, ex.minutes]).toEqual([200, 50]);
     ex.questions.forEach(q => { seen.add(q.parts[0].facts.kind); q.parts.forEach(p => expect(p.rubric.length).toBe(1)); });
   }
   for (const type of ['register-transfer', 'serial-adder-D', 'serial-adder-JK']) expect(seen.has(type)).toBe(true);

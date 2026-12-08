@@ -42,7 +42,7 @@ Each exam has 4 questions, 200 points, and 60 minutes. The slots are:
 | Applied work | 50 | Annuity, integral bounds, or a nonhomogeneous recurrence with five 10-point steps |
 | Proof | 60 | Beneš with weight 0.4; otherwise walks, geometric sum, integral bounds, Hanoi closed form, Θ, or odd-number sum |
 
-Every part has a marking rubric. These are original practice exams, not the lecturer's exam. The date and exact scope of the real final require the official notice.
+Every part has a marking rubric. These are original practice exams, not the lecturer's exam. The final exam notice checked on 2026-12-08 lists schedule details only; no new week 15 topic was added after the Q&A sessions, so the W09–W14 scope remains current.
 
 ## Review order
 
